@@ -1,0 +1,103 @@
+﻿@{
+    Layout = null;
+}
+
+<div class="modal-header bg-primary text-white">
+    <h5 class="modal-title"><i class="bi bi-truck"></i> Chuyển giao hàng</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<form id="formShipping" action="@Url.Action("Shipping", "Order")" method="post">
+    <input type="hidden" name="id" value="@ViewBag.OrderID" />
+
+    <div class="modal-body">
+        <div class="mb-3">
+            <label class="form-label fw-bold mb-2">Chọn đơn vị vận chuyển:</label>
+            <select class="form-select" name="shipperID" id="shipperID">
+                <option value="0">-- Vui lòng chọn người giao hàng --</option>
+                @if (ViewBag.Shippers != null)
+                {
+                    foreach (var item in ViewBag.Shippers)
+                    {
+                        <option value="@item.ShipperID">@item.ShipperName</option>
+                    }
+                }
+            </select>
+            <span id="shipperError" class="text-danger d-none mt-2 fw-bold" style="font-size: 0.9em;">
+                <i class="bi bi-exclamation-triangle"></i> Vui lòng chọn một đơn vị vận chuyển!
+            </span>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            <i class="bi bi-x-circle"></i> Hủy bỏ
+        </button>
+        <button type="submit" class="btn btn-primary" id="btnConfirmShipping">
+            <i class="bi bi-check2-circle"></i> Xác nhận chuyển hàng
+        </button>
+    </div>
+</form>
+<script>
+    // Ép Modal nhảy ra khỏi các thẻ div cha để không bị lớp mờ (backdrop) đè lên
+    $(document).ready(function () {
+        $('#dialogModal').appendTo("body");
+    });
+</script>
+<script>
+    $(document).ready(function () {
+
+        $('#formShipping').submit(function (e) {
+            e.preventDefault();
+
+            var shipperId = $('#shipperID').val();
+
+            if (shipperId == "0" || shipperId == "") {
+                $('#shipperError').removeClass('d-none');
+                return;
+            }
+
+            $('#shipperError').addClass('d-none');
+
+            $('#btnConfirmShipping')
+                .prop('disabled', true)
+                .html('<span class="spinner-border spinner-border-sm"></span> Đang xử lý...');
+
+            $.ajax({
+                url: $('#formShipping').attr('action'),
+                type: 'POST',
+                data: $('#formShipping').serialize(),
+
+                    success: function (response) {
+
+        if (response.success) {
+
+            var modalEl = document.getElementById("dialogModal");
+            var modal = bootstrap.Modal.getInstance(modalEl);
+
+            if (modal) {
+                modal.hide();
+            }
+
+            // Xóa lớp modal còn sót
+            document.body.classList.remove("modal-open");
+            document.querySelectorAll(".modal-backdrop").forEach(el => el.remove());
+
+            // Redirect sau 200ms để modal đóng hẳn
+            setTimeout(function () {
+                window.location.href = response.redirect;
+            }, 200);
+        }
+        else {
+            alert(response.message);
+        }
+    }
+            });
+        });
+
+        $('#shipperID').change(function () {
+            $('#shipperError').addClass('d-none');
+        });
+
+    });
+</script>

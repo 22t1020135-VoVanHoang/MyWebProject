@@ -1,0 +1,130 @@
+@model ProductListViewModel
+@{
+    ViewData["Title"] = "Sản phẩm";
+}
+
+<div class="row g-4 align-items-start">
+    <div class="col-lg-3">
+        <div class="card filter-card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0 fw-bold">Bộ lọc sản phẩm</h2>
+                    <span class="badge text-bg-light border">Tìm nhanh</span>
+                </div>
+
+                <form method="get">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tên hàng</label>
+                        <input asp-for="Filter.Keyword" class="form-control" placeholder="Nhập tên sản phẩm" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Loại hàng</label>
+                        <select asp-for="Filter.CategoryId" class="form-select">
+                            <option value="0">-- Tất cả --</option>
+                            @foreach (var c in Model.Categories)
+                            {
+                                <option value="@c.Id">@c.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Giá từ</label>
+                        <input asp-for="Filter.MinPrice" class="form-control" placeholder="Ví dụ: 100000" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Giá đến</label>
+                        <input asp-for="Filter.MaxPrice" class="form-control" placeholder="Ví dụ: 500000" />
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">Lọc sản phẩm</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <div>
+                <h1 class="catalog-title mb-1">Danh mục sản phẩm</h1>
+                <div class="section-subtitle">Hiển thị toàn bộ sản phẩm đang bán với giao diện thẻ đẹp hơn và rõ giá hơn.</div>
+            </div>
+            <span class="section-chip">@Model.Products.Count sản phẩm</span>
+        </div>
+
+        @if (Model.Products.Count == 0)
+        {
+            <div class="alert alert-warning rounded-4">
+                Không tìm thấy sản phẩm phù hợp.
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var item in Model.Products)
+                {
+                    var imageSrc = "/images/no-image.png";
+
+                    if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                    {
+                        if (item.ImageUrl.StartsWith("http://") || item.ImageUrl.StartsWith("https://"))
+                        {
+                            imageSrc = item.ImageUrl;
+                        }
+                        else
+                        {
+                            imageSrc = $"/images/products/{item.ImageUrl}";
+                        }
+                    }
+
+                    <div class="col-12 col-sm-6 col-xl-4">
+                        <div class="card product-card h-100">
+                            <div class="product-thumb-wrap">
+                                <span class="product-badge">Sẵn sàng bán</span>
+                                <img src="@imageSrc"
+                                     class="product-thumb"
+                                     alt="@item.Name"
+                                     onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                            </div>
+
+                            <div class="card-body d-flex flex-column p-4">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <h3 class="h5 fw-bold mb-0">@item.Name</h3>
+                                    <span class="badge text-bg-light border">@item.Unit</span>
+                                </div>
+
+                                <p class="product-desc mb-3">
+                                    @(string.IsNullOrWhiteSpace(item.Description) ? "Chưa có mô tả sản phẩm." : item.Description)
+                                </p>
+
+                                <div class="product-price mb-3">
+                                    @item.Price.ToString("N0") đ
+                                </div>
+
+                                <div class="product-actions mt-auto d-flex gap-2 flex-wrap">
+                                    <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-outline-secondary flex-fill">
+                                        Chi tiết
+                                    </a>
+
+                                    <form asp-controller="Cart" asp-action="Add" method="post" class="flex-fill">
+                                        <input type="hidden" name="productId" value="@item.Id" />
+                                        <button type="submit" class="btn btn-primary w-100">
+                                            Thêm giỏ hàng
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

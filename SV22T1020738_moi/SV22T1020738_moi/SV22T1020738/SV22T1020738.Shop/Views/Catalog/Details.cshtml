@@ -1,0 +1,48 @@
+@model Product
+@{
+    ViewData["Title"] = "Chi tiết sản phẩm";
+
+    var imageSrc = "/images/no-image.png";
+
+    if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        if (Model.ImageUrl.StartsWith("http://") || Model.ImageUrl.StartsWith("https://"))
+        {
+            imageSrc = Model.ImageUrl;
+        }
+        else
+        {
+            imageSrc = $"/images/products/{Model.ImageUrl}";
+        }
+    }
+}
+
+<div class="row g-4 align-items-start">
+    <div class="col-lg-6">
+        <img src="@imageSrc"
+             class="img-fluid rounded-4 shadow-sm"
+             alt="@Model.Name"
+             onerror="this.onerror=null;this.src='/images/no-image.png';"
+             style="width:100%; max-height:600px; object-fit:cover;" />
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card rounded-4 border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="text-muted mb-2">Loại hàng: @ViewBag.CategoryName</div>
+                <h1 class="h2">@Model.Name</h1>
+                <div class="display-6 text-primary fw-bold mb-3">@Model.Price.ToString("N0") đ</div>
+                <p class="lead">
+                    @(string.IsNullOrWhiteSpace(Model.Description) ? "Chưa có mô tả sản phẩm." : Model.Description)
+                </p>
+                <p class="text-muted">Đơn vị tính: @Model.Unit</p>
+
+                <form asp-controller="Cart" asp-action="Add" method="post" class="d-flex gap-2 align-items-center flex-wrap">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="number" name="quantity" value="1" min="1" class="form-control" style="max-width:120px" />
+                    <button class="btn btn-primary btn-lg">Đưa vào giỏ hàng</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
